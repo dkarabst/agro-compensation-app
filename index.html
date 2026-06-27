@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="description" content="Калькулятор компенсации для менеджеров — быстрый расчёт масло/сор/влага">
+  <title>Калькулятор компенсации</title>
+
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── Header ── -->
+  <header class="app-header">
+    <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+      <span class="theme-toggle__icon theme-toggle__icon--dark">🌙</span>
+      <span class="theme-toggle__icon theme-toggle__icon--light">☀️</span>
+    </button>
+    <div class="app-header__icon">⚖️</div>
+    <h1 class="app-header__title">Калькулятор компенсации</h1>
+    <p class="app-header__subtitle">Расчёт масло · сор · влага · вес</p>
+  </header>
+
+  <!-- ── Baseline Settings (collapsible) ── -->
+  <section class="section">
+    <button class="settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="settingsPanel">
+      <span>⚙️ Базисные показатели</span>
+      <span class="settings-toggle__chevron">▼</span>
+    </button>
+    <div class="settings-panel" id="settingsPanel" data-open="false">
+      <div class="settings-panel__inner">
+        <div class="settings-panel__content">
+          <div class="settings-grid">
+            <div class="form-group">
+              <label class="form-label" for="baseOil">Масло <span class="form-label__unit">%</span></label>
+              <input class="form-input settings-input" type="number" id="baseOil" value="48" step="0.1" inputmode="decimal">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="baseTrash">Сор <span class="form-label__unit">%</span></label>
+              <input class="form-input settings-input" type="number" id="baseTrash" value="3" step="0.1" inputmode="decimal">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="baseMoisture">Влага <span class="form-label__unit">%</span></label>
+              <input class="form-input settings-input" type="number" id="baseMoisture" value="8" step="0.1" inputmode="decimal">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Quality Inputs ── -->
+  <section class="section">
+    <div class="section__header">
+      <span class="section__icon">🌻</span>
+      <h2 class="section__title">Показатели качества</h2>
+    </div>
+    <div class="card">
+      <div class="input-grid">
+        <div class="form-group">
+          <label class="form-label" for="oilActual">Масло принятое <span class="form-label__unit">%</span></label>
+          <input class="form-input" type="number" id="oilActual" placeholder="49" step="0.1" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="trashActual">Сор принятый <span class="form-label__unit">%</span></label>
+          <input class="form-input" type="number" id="trashActual" placeholder="5" step="0.1" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="moistureActual">Влага принятая <span class="form-label__unit">%</span></label>
+          <input class="form-input" type="number" id="moistureActual" placeholder="9" step="0.1" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Price Inputs ── -->
+  <section class="section">
+    <div class="section__header">
+      <span class="section__icon">💰</span>
+      <h2 class="section__title">Цены и рентабельность</h2>
+    </div>
+    <div class="card">
+      <div class="input-grid">
+        <div class="form-group">
+          <label class="form-label" for="contractPrice">Цена контракта <span class="form-label__unit">грн</span></label>
+          <input class="form-input" type="number" id="contractPrice" value="32600" step="1" inputmode="numeric">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="farmerPrice">Цена фермера <span class="form-label__unit">грн</span></label>
+          <input class="form-input" type="number" id="farmerPrice" value="25000" step="1" inputmode="numeric">
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label" for="profitDeclared">Заявленная рентабельность <span class="form-label__unit">%</span></label>
+          <input class="form-input" type="number" id="profitDeclared" value="4" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Weight Inputs ── -->
+  <section class="section">
+    <div class="section__header">
+      <span class="section__icon">⚖️</span>
+      <h2 class="section__title">Вес</h2>
+    </div>
+    <div class="card">
+      <div class="input-grid">
+        <div class="form-group">
+          <label class="form-label" for="weight">Вес <span class="form-label__unit">тн</span></label>
+          <input class="form-input" type="number" id="weight" placeholder="25" step="0.01" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="weightAccepted">Вес принятый <span class="form-label__unit">тн</span></label>
+          <input class="form-input" type="number" id="weightAccepted" placeholder="24.9" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Results ── -->
+  <section class="section">
+    <div class="section__header">
+      <span class="section__icon">📊</span>
+      <h2 class="section__title">Результат</h2>
+    </div>
+
+    <!-- Empty state -->
+    <div class="results-empty" id="resultsEmpty" style="display: flex; flex-direction: column; align-items: center;">
+      <div class="results-empty__icon">📋</div>
+      <div class="results-empty__text">Введите масло, цену контракта<br>и цену фермера для расчёта</div>
+    </div>
+
+    <!-- Results content -->
+    <div class="results-container" id="resultsContent" style="display: none;">
+
+      <!-- Status: who owes whom -->
+      <div class="status-banner status-banner--empty animate-in" id="statusBanner">
+        <div class="status-banner__label" id="statusLabel">Статус расчёта</div>
+        <div class="status-banner__text" id="statusText">—</div>
+      </div>
+
+      <!-- Total compensation -->
+      <div class="total-card animate-in" id="totalCard">
+        <div class="total-card__label">Итого компенсация</div>
+        <div class="total-card__value" id="totalValue">—</div>
+        <div class="total-card__currency">грн</div>
+      </div>
+
+      <!-- Detail breakdown -->
+      <div class="details-grid animate-in">
+        <div class="detail-item">
+          <div class="detail-item__label">Цена на заводе</div>
+          <div class="detail-item__value detail-item__value--accent" id="resultFactoryPrice">—</div>
+          <span class="detail-item__unit">грн/тн</span>
+        </div>
+        <div class="detail-item">
+          <div class="detail-item__label">Факт. рентабельность</div>
+          <div class="detail-item__value" id="resultProfitActual">—</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-item__label">Компенсация за тн</div>
+          <div class="detail-item__value" id="resultCompensationTn">—</div>
+          <span class="detail-item__unit">грн</span>
+        </div>
+        <div class="detail-item">
+          <div class="detail-item__label">Компенс. качество</div>
+          <div class="detail-item__value" id="resultCompensationQuality">—</div>
+          <span class="detail-item__unit">грн</span>
+        </div>
+        <div class="detail-item detail-item--full">
+          <div class="detail-item__label">Компенсация вес</div>
+          <div class="detail-item__value" id="resultCompensationWeight">—</div>
+          <span class="detail-item__unit">грн</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Action Buttons ── -->
+  <div class="actions">
+    <button class="btn btn--clear" id="btnClear">🗑 Очистить</button>
+    <button class="btn btn--share" id="btnShare">📋 Скопировать</button>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
