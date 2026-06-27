@@ -13,6 +13,33 @@
     tg.expand();
   }
 
+  // ── Analytics / Logging ──
+  const LOG_URL = new URLSearchParams(window.location.search).get('log');
+
+  function getTgUser() {
+    const u = tg?.initDataUnsafe?.user;
+    if (!u) return { userName: 'Аноним', userId: 0, username: '' };
+    return {
+      userName: [u.first_name, u.last_name].filter(Boolean).join(' ') || '?',
+      userId: u.id || 0,
+      username: u.username || ''
+    };
+  }
+
+  function sendLog(data) {
+    if (!LOG_URL) return;
+    try {
+      fetch(LOG_URL + '/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...getTgUser(), ...data })
+      }).catch(() => {});
+    } catch (e) { /* silent */ }
+  }
+
+  // Log app open
+  sendLog({ action: 'open' });
+
   // ── Theme Toggle ──
   const THEMES = {
     dark:  { bg: '#0a0e17', name: 'dark' },
@@ -276,9 +303,31 @@
   }
 
   // ── Bind inputs to recalculate ──
+  let calcLogTimer = null;
   Object.values(inputs).forEach(input => {
     if (input) {
-      input.addEventListener('input', calculate);
+      input.addEventListener('input', () => {
+        calculate();
+        // Debounce log: send only after 2s pause
+        clearTimeout(calcLogTimer);
+        calcLogTimer = setTimeout(() => {
+          if (!hasMinimumData()) return;
+          sendLog({
+            action: 'calculate',
+            oil: getVal(inputs.oilActual),
+            trash: getVal(inputs.trashActual),
+            moisture: getVal(inputs.moistureActual),
+            contractPrice: getVal(inputs.contractPrice),
+            farmerPrice: getVal(inputs.farmerPrice),
+            profitDeclared: getVal(inputs.profitDeclared),
+            profitActual: results.profitActual.textContent,
+            weight: getVal(inputs.weight),
+            weightAccepted: getVal(inputs.weightAccepted),
+            status: results.statusText.textContent,
+            total: results.totalValue.textContent
+          });
+        }, 2000);
+      });
     }
   });
 
@@ -291,6 +340,7 @@
       inputs[id].value = '';
     });
     calculate();
+    sendLog({ action: 'clear' });
     
     // Haptic feedback
     if (tg?.HapticFeedback) {
@@ -334,6 +384,8 @@
         setTimeout(() => { btn.innerHTML = originalText; }, 1500);
       });
     }
+
+    sendLog({ action: 'copy' });
 
     if (tg?.HapticFeedback) {
       tg.HapticFeedback.notificationOccurred('success');
